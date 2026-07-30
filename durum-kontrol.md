@@ -7,7 +7,7 @@ Claude Code'a yeni oturumda başlarken ilk bu dosyayı okut.
 
 - Başlangıç: 2026-07-30
 - Hedef bitiş: aynı gün
-- Aktif faz: FAZ 4 tamamlandı
+- Aktif faz: FAZ 5 tamamlandı
 
 ## Fazlar
 
@@ -54,10 +54,10 @@ Claude Code'a yeni oturumda başlarken ilk bu dosyayı okut.
 - [x] .streamlit/config.toml
 
 ### FAZ 5 — Veri Kalitesi Sekmesi
-- [ ] quality.py 6 kontrol
-- [ ] Özet + tablo kartları
-- [ ] Satır sayısı trendi + bant
-- [ ] 3 gömülü anomali görünüyor
+- [x] quality.py 6 kontrol
+- [x] Özet + tablo kartları
+- [x] Satır sayısı trendi + bant
+- [x] 3 gömülü anomali görünüyor (Playwright ile doğrulandı)
 
 ### FAZ 6 — Paketleme
 - [ ] README (8 bölüm)
@@ -105,3 +105,12 @@ Claude Code'a yeni oturumda başlarken ilk bu dosyayı okut.
   Sandbox'ta `nohup ... &` ile başlatılan arkaplan süreçler sessizce
   kill ediliyordu; Bash aracının kendi `run_in_background` parametresi
   kullanılınca stabil kaldı.
+- FAZ 5: 3 gömülü kalite anomalisi doğrulandı:
+  mart.daily_content_agg -> 🔴 tazelik ihlali (53.8 saat, eşik 26),
+  dim.user_dim -> 🟡 null patlaması (%12.0, eşik %5),
+  raw.playback_log -> satır sayısı trend grafiğinde ±%25 bandının dışına
+  taşan gün kırmızı X ile işaretleniyor.
+  Not: Playwright ile hızlı `keyboard.type + Enter` interaksiyonu bir kez
+  Streamlit sürecinin segfault ile çökmesine yol açtı (exit 139); yavaş/
+  gerçekçi tıklama (click on option) ile sorunsuz çalıştı — muhtemelen
+  test script'inin ürettiği yarış durumu, uygulama kodunda değil.

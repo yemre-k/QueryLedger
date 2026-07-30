@@ -4,7 +4,7 @@ import os
 
 import streamlit as st
 
-from src import cost, ui
+from src import cost, quality, ui
 from src.db import get_config
 from src.generate import main as generate_data
 from src.rules import run_rules
@@ -95,4 +95,18 @@ with tab_maliyet:
     ui.top_queries_table(top_df)
 
 with tab_kalite:
-    st.info("Veri Kalitesi sekmesi FAZ 5'te eklenecek.")
+    table_stats_df = load_table_stats()
+    checks_df = quality.run_quality_checks(table_stats_df, config)
+    summary_df = quality.table_summary(checks_df, table_stats_df)
+
+    ui.quality_summary(summary_df)
+    st.markdown("---")
+    ui.quality_table_cards(summary_df, checks_df)
+
+    st.markdown("---")
+    all_tables = summary_df["tablo"].tolist()
+    selected_table = st.selectbox("Tablo seç (45 günlük satır sayısı trendi)", all_tables)
+    band_df = quality.row_count_band(
+        table_stats_df, selected_table, config["sla"]["satir_sapma_yuzde"]
+    )
+    ui.row_count_trend_chart(band_df, selected_table)
