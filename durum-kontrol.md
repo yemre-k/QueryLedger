@@ -7,7 +7,7 @@ Claude Code'a yeni oturumda başlarken ilk bu dosyayı okut.
 
 - Başlangıç: 2026-07-30
 - Hedef bitiş: aynı gün
-- Aktif faz: FAZ 0 tamamlandı, FAZ 1 onay bekliyor
+- Aktif faz: FAZ 1 tamamlandı
 
 ## Fazlar
 
@@ -20,13 +20,13 @@ Claude Code'a yeni oturumda başlarken ilk bu dosyayı okut.
 - [x] git init + ilk commit
 
 ### FAZ 1 — Sentetik Veri
-- [ ] src/generate.py yazıldı
-- [ ] jobs.parquet üretildi (~4000 satır, 45 gün)
-- [ ] Kolon adları BigQuery şemasıyla birebir doğrulandı
-- [ ] 5 gömülü maliyet pattern'i yerleştirildi
-- [ ] table_stats.parquet + 3 gömülü kalite anomalisi
-- [ ] Sorgu metinleri gerçekçi (placeholder değil)
-- [ ] seed=42, tekrarlanabilir
+- [x] src/generate.py yazıldı
+- [x] jobs.parquet üretildi (4000 satır: 3900 QUERY + 80 LOAD + 20 EXPORT, 45 gün)
+- [x] Kolon adları BigQuery şemasıyla birebir doğrulandı (01-MIMARI 2.1)
+- [x] 5 gömülü maliyet pattern'i yerleştirildi
+- [x] table_stats.parquet (270 satır) + 3 gömülü kalite anomalisi
+- [x] Sorgu metinleri gerçekçi (placeholder değil)
+- [x] seed=42, tekrarlanabilir
 
 ### FAZ 2 — SQL İkizleri
 - [ ] src/db.py
@@ -77,3 +77,12 @@ Claude Code'a yeni oturumda başlarken ilk bu dosyayı okut.
 ## Notlar / Kararlar
 
 <!-- yol boyunca değiştirdiğin kararları buraya yaz, README'ye taşımak için -->
+
+- pandas sürümü 2.2.3 -> 2.3.3'e yükseltildi: sistemdeki Python 3.14 ile
+  pandas 2.2.3'ün datetime kolonlarını DataFrame'e çevirirken segfault
+  verdiği görüldü (bilinen pandas/Python 3.14 uyumsuzluğu). requirements.txt
+  güncellendi.
+- FAZ 1'de 5 pattern job sayıları: pattern1 (looker select_star) 832,
+  pattern2 (analyst adhoc) 154, pattern3 (oversampled schedule) 900,
+  pattern4 (cache-miss CURRENT_TIMESTAMP) 269, pattern5 (duplicate CTE) 272.
+  Kalan 1473 job sağlıklı (partition filtreli/kolon seçimli).
