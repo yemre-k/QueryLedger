@@ -177,11 +177,13 @@ def run_rules(
     jobs_df: pd.DataFrame,
     rules_path: str = RULES_PATH,
     config_path: str = CONFIG_PATH,
+    fiyat_tib_usd: float = None,
+    usd_try: float = None,
 ) -> List[Finding]:
     rules = _load_rules(rules_path)
     config = _load_config(config_path)
-    fiyat_tib_usd = config["fiyat_tib_usd"]
-    usd_try = config["usd_try"]
+    fiyat_tib_usd = fiyat_tib_usd if fiyat_tib_usd is not None else config["fiyat_tib_usd"]
+    usd_try = usd_try if usd_try is not None else config["usd_try"]
 
     span_days = max(1, (jobs_df["creation_time"].max() - jobs_df["creation_time"].min()).days + 1)
     scale_to_30 = 30 / span_days

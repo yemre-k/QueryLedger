@@ -1,0 +1,126 @@
+"""Streamlit UI bileşenleri: KPI şeridi, bulgular paneli, grafikler."""
+
+import plotly.graph_objects as go
+import streamlit as st
+
+SEVERITY_EMOJI = {"yuksek": "🔴", "orta": "🟡", "dusuk": "🟢"}
+
+
+def kpi_strip(cur: dict, deltas: dict):
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric(
+        "Dönem maliyeti (USD)",
+        f"${cur['maliyet_usd']:,.2f}",
+        delta=f"${deltas['maliyet_usd']:,.2f}",
+        delta_color="inverse",
+    )
+    c2.metric(
+        "Taranan TiB",
+        f"{cur['taranan_tib']:,.2f}",
+        delta=f"{deltas['taranan_tib']:,.2f}",
+        delta_color="inverse",
+    )
+    c3.metric(
+        "Cache isabet oranı",
+        f"{cur['cache_orani']:.1%}",
+        delta=f"{deltas['cache_orani']:.1%}",
+    )
+    c4.metric(
+        "Job sayısı",
+        f"{cur['job_sayisi']:,}",
+        delta=f"{deltas['job_sayisi']:,}",
+        delta_color="off",
+    )
+
+
+def findings_panel(findings: list):
+    bulgular = [f for f in findings if f.tip == "bulgu"]
+    uyarilar = [f for f in findings if f.tip == "uyari"]
+
+    toplam_israf = sum(f.tahmini_aylik_israf_usd for f in bulgular)
+    st.subheader(f"⚠ Bulgular — tespit edilen aylık iyileştirme potansiyeli: ${toplam_israf:,.2f}")
+
+    for f in bulgular:
+        emoji = SEVERITY_EMOJI.get(f.siddet, "⚪")
+        with st.expander(f"{emoji} {f.ad} — {f.job_sayisi} job — ~${f.tahmini_aylik_israf_usd:,.2f}/ay"):
+            st.write(f.aciklama)
+            st.markdown(f"**Öneri:** {f.oneri}")
+            if f.ornek_query:
+                st.code(f.ornek_query, language="sql")
+
+    if uyarilar:
+        st.markdown("---")
+        st.markdown("**Uyarı tipi bulgular** (tasarruf oranı otomatik hesaplanamaz)")
+        for f in uyarilar:
+            emoji = SEVERITY_EMOJI.get(f.siddet, "⚪")
+            with st.expander(f"{emoji} {f.ad} — {f.job_sayisi} job"):
+                st.write(f.aciklama)
+                st.markdown(f"**Öneri:** {f.oneri}")
+                if f.ornek_query:
+                    st.code(f.ornek_query, language="sql")
+
+
+def daily_trend_chart(daily_df):
+    fig = go.Figure()
+    fig.add_trace(
+        go.Scatter(x=daily_df["gun"], y=daily_df["maliyet_usd"], mode="lines", name="Günlük maliyet")
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=daily_df["gun"],
+            y=daily_df["hareketli_ortalama_7g"],
+            mode="lines",
+            name="7 günlük hareketli ortalama",
+            line=dict(dash="dash"),
+        )
+    )
+    fig.update_layout(title="Günlük maliyet trendi", xaxis_title="Gün", yaxis_title="USD")
+    st.plotly_chart(fig, use_container_width=True)
+
+
+def user_cost_bar(df):
+    fig = go.Figure(
+        go.Bar(
+            x=df["maliyet_usd"],
+            y=df["user_email"],
+            orientation="h",
+        )
+    )
+    fig.update_layout(
+        title="Kullanıcı bazında maliyet",
+        xaxis_title="USD",
+        yaxis=dict(autorange="reversed"),
+    )
+    st.plotly_chart(fig, use_container_width=True)
+
+
+def table_cost_chart(df):
+    fig = go.Figure(
+        go.Bar(
+            x=df["toplam_maliyet_usd"],
+            y=df["tablo"],
+            orientation="h",
+        )
+    )
+    fig.update_layout(
+        title="Tablo bazında tarama maliyeti",
+        xaxis_title="USD",
+        yaxis=dict(autorange="reversed"),
+    )
+    st.plotly_chart(fig, use_container_width=True)
+
+
+def top_queries_table(df):
+    display_df = df[["job_id", "user_email", "creation_time", "maliyet_usd", "query"]].copy()
+    display_df["sorgu_kisa"] = display_df["query"].fillna("").str.slice(0, 80) + "..."
+    st.dataframe(
+        display_df[["job_id", "user_email", "creation_time", "maliyet_usd", "sorgu_kisa"]],
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    if len(df) == 0:
+        return
+    selected_job = st.selectbox("Tam sorguyu görmek için job seç", df["job_id"].tolist())
+    selected_query = df.loc[df["job_id"] == selected_job, "query"].iloc[0]
+    st.code(selected_query, language="sql")

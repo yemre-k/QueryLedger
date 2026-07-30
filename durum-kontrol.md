@@ -7,7 +7,7 @@ Claude Code'a yeni oturumda başlarken ilk bu dosyayı okut.
 
 - Başlangıç: 2026-07-30
 - Hedef bitiş: aynı gün
-- Aktif faz: FAZ 3 tamamlandı
+- Aktif faz: FAZ 4 tamamlandı
 
 ## Fazlar
 
@@ -44,14 +44,14 @@ Claude Code'a yeni oturumda başlarken ilk bu dosyayı okut.
 - [x] pytest yeşil (5/5)
 
 ### FAZ 4 — Maliyet Sekmesi
-- [ ] KPI şeridi + delta
-- [ ] Bulgular paneli (grafiklerin ÜSTÜNDE)
-- [ ] Günlük trend + hareketli ortalama
-- [ ] Kullanıcı bazında bar
-- [ ] Tablo bazında tarama maliyeti
-- [ ] En pahalı 20 sorgu + detay
-- [ ] Kenar çubuğu filtreleri
-- [ ] .streamlit/config.toml
+- [x] KPI şeridi + delta
+- [x] Bulgular paneli (grafiklerin ÜSTÜNDE)
+- [x] Günlük trend + hareketli ortalama
+- [x] Kullanıcı bazında bar
+- [x] Tablo bazında tarama maliyeti
+- [x] En pahalı 20 sorgu + detay
+- [x] Kenar çubuğu filtreleri
+- [x] .streamlit/config.toml
 
 ### FAZ 5 — Veri Kalitesi Sekmesi
 - [ ] quality.py 6 kontrol
@@ -99,3 +99,9 @@ Claude Code'a yeni oturumda başlarken ilk bu dosyayı okut.
   sorgular normalize sonrası aynı hash'e düşüyor) — bu gerçek BigQuery
   davranışını yansıtıyor (parametrik tarih literalleri cache'i bozar),
   README'nin sınırlamalar bölümünde belirtilecek.
+- FAZ 4: app.py Playwright ile gerçek tarayıcıda test edildi (KPI şeridi,
+  bulgular paneli, günlük trend, kullanıcı/tablo bar grafikleri, en pahalı
+  20 sorgu + detay) — konsol hatası yok, ekran görüntüleriyle doğrulandı.
+  Sandbox'ta `nohup ... &` ile başlatılan arkaplan süreçler sessizce
+  kill ediliyordu; Bash aracının kendi `run_in_background` parametresi
+  kullanılınca stabil kaldı.
