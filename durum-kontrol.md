@@ -5,19 +5,19 @@ Claude Code'a yeni oturumda başlarken ilk bu dosyayı okut.
 
 ## Genel Durum
 
-- Başlangıç:
+- Başlangıç: 2026-07-30
 - Hedef bitiş: aynı gün
-- Aktif faz:
+- Aktif faz: FAZ 0 tamamlandı, FAZ 1 onay bekliyor
 
 ## Fazlar
 
 ### FAZ 0 — İskelet
-- [ ] Dosya ağacı oluşturuldu
-- [ ] requirements.txt (sürümler sabit)
-- [ ] config.yaml
-- [ ] rules.yaml (6 kural, Türkçe açıklamalar)
-- [ ] .gitignore
-- [ ] git init + ilk commit
+- [x] Dosya ağacı oluşturuldu
+- [x] requirements.txt (sürümler sabit)
+- [x] config.yaml
+- [x] rules.yaml (6 kural, Türkçe açıklamalar)
+- [x] .gitignore
+- [x] git init + ilk commit
 
 ### FAZ 1 — Sentetik Veri
 - [ ] src/generate.py yazıldı
