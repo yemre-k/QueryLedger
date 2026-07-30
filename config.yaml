@@ -1,0 +1,7 @@
+fiyat_tib_usd: 6.25
+usd_try: 41.0          # elle güncellenmeli
+aylik_ucretsiz_tib: 1  # ilk 1 TiB/ay ücretsiz — üst şeritte belirtilir
+sla:
+  tazelik_saat: 26
+  satir_sapma_yuzde: 25
+  null_orani_esik: 0.05

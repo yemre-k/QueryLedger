@@ -1,0 +1,69 @@
+# QueryLedger kural motoru — antipattern tanımları
+# Her kural: id, ad, siddet, aciklama, tasarruf_orani, oneri
+# tip: bulgu  -> tasarruf_orani hesaba katılır, aylık israf tahmini üretir
+# tip: uyari  -> tasarruf_orani yok, sadece dikkat çekmek için listelenir
+
+- id: select_star
+  ad: "SELECT * ile geniş tablo taraması"
+  siddet: yuksek
+  tip: bulgu
+  aciklama: >
+    Sorgu metninde SELECT * kullanılıyor ve hedef tablo çok sayıda kolona
+    sahip geniş bir tablo. Gerçekte ihtiyaç duyulmayan kolonlar da taranıp
+    faturalandırılıyor. Sadece kullanılan kolonlar seçildiğinde taranan veri
+    ciddi oranda azalır.
+  tasarruf_orani: 0.60
+  oneri: "SELECT * yerine sadece gerekli kolonları adıyla seç"
+
+- id: no_partition_filter
+  ad: "Partition filtresi olmayan tarama"
+  siddet: yuksek
+  tip: bulgu
+  aciklama: >
+    Partitionlı bir tabloyu partition kolonuna filtre koymadan sorgulamak
+    tüm tarihi tarar. Filtre eklendiğinde tarama %90+ azalır.
+  tasarruf_orani: 0.90
+  oneri: "WHERE event_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY) ekle"
+
+- id: repeated_identical
+  ad: "Tekrarlayan aynı sorgu"
+  siddet: orta
+  tip: bulgu
+  aciklama: >
+    Aynı sorgu şablonu (normalize edilmiş sorgu hash'i), cache'e düşmeden
+    ardışık olarak çok sayıda tekrar ediyor. Sonuç önbelleğe alınabilir veya
+    sonuç bir tabloda materyalize edilebilir.
+  tasarruf_orani: 0.80
+  oneri: "Sonucu bir tabloya/görünüme materyalize et veya cache'i kaçıran ifadeleri (ör. CURRENT_TIMESTAMP) kaldır"
+
+- id: oversampled_schedule
+  ad: "Gereğinden sık çalışan scheduled query"
+  siddet: orta
+  tip: bulgu
+  aciklama: >
+    Sorgunun çalışma sıklığı, okuduğu kaynağın güncellenme sıklığından daha
+    yüksek. Kaynak günde bir güncelleniyorsa saatlik çalışmanın getirisi yok,
+    sadece maliyet yaratıyor.
+  tasarruf_orani: 0.75
+  oneri: "Scheduled query sıklığını kaynağın güncellenme periyoduna indir"
+
+- id: expensive_adhoc
+  ad: "Tek seferde pahalı ad-hoc sorgu"
+  siddet: dusuk
+  tip: uyari
+  aciklama: >
+    Tek bir job 500 GB üzerinde veri taramış. Tasarruf oranı otomatik
+    hesaplanamaz çünkü sorgu tek seferlik olabilir; yine de gözden geçirilmeli.
+  tasarruf_orani: null
+  oneri: "Sorguyu incele: partition/kolon filtresi eksik mi, örnekleme (TABLESAMPLE) kullanılabilir mi kontrol et"
+
+- id: cross_join_risk
+  ad: "ON/USING olmadan JOIN riski"
+  siddet: dusuk
+  tip: uyari
+  aciklama: >
+    Sorguda JOIN var ama ON veya USING koşulu bulunamadı. Bu, kazara cross
+    join'e ve satır patlamasına yol açabilir. Tasarruf oranı otomatik
+    hesaplanamaz.
+  tasarruf_orani: null
+  oneri: "JOIN koşulunu (ON/USING) açıkça belirt, kasıtlı cross join ise CROSS JOIN yaz"
