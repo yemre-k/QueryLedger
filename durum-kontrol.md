@@ -7,7 +7,7 @@ Claude Code'a yeni oturumda başlarken ilk bu dosyayı okut.
 
 - Başlangıç: 2026-07-30
 - Hedef bitiş: aynı gün
-- Aktif faz: FAZ 5 tamamlandı
+- Aktif faz: FAZ 6 tamamlandı (Streamlit Cloud deploy + canlı link hariç — kullanıcı onayı bekliyor)
 
 ## Fazlar
 
@@ -60,13 +60,15 @@ Claude Code'a yeni oturumda başlarken ilk bu dosyayı okut.
 - [x] 3 gömülü anomali görünüyor (Playwright ile doğrulandı)
 
 ### FAZ 6 — Paketleme
-- [ ] README (8 bölüm)
-- [ ] Mermaid mimari diyagramı
-- [ ] Sınırlamalar bölümü yazıldı
-- [ ] 2 ekran görüntüsü docs/ altına
-- [ ] Streamlit Cloud deploy
+- [x] README (9 bölüm)
+- [x] Mermaid mimari diyagramı
+- [x] Sınırlamalar bölümü yazıldı
+- [x] 2 ekran görüntüsü docs/ altına (gerçek Playwright çıktıları)
+- [x] MIT LICENSE dosyası eklendi
+- [x] Deploy notu: data/ yoksa app.py generate.py'yi otomatik çalıştırıyor (zaten FAZ4'te implemente edilmişti)
+- [ ] Streamlit Cloud deploy (kullanıcı onayı gerekir — hesap/repo bağlama dış aksiyon)
 - [ ] Canlı link README'ye eklendi
-- [ ] GitHub repo public
+- [ ] GitHub repo public (mevcut repo görünürlüğü kontrol edilmeli)
 
 ## Yayın Sonrası
 
