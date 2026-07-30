@@ -7,7 +7,7 @@ Claude Code'a yeni oturumda başlarken ilk bu dosyayı okut.
 
 - Başlangıç: 2026-07-30
 - Hedef bitiş: aynı gün
-- Aktif faz: FAZ 2 tamamlandı
+- Aktif faz: FAZ 3 tamamlandı
 
 ## Fazlar
 
@@ -36,12 +36,12 @@ Claude Code'a yeni oturumda başlarken ilk bu dosyayı okut.
 - [x] 4 sorgu da DuckDB üzerinde çalışıyor
 
 ### FAZ 3 — Kural Motoru
-- [ ] normalize_query + fingerprint
-- [ ] has_partition_filter
-- [ ] 6 kural fonksiyonu
-- [ ] run_rules + Finding dataclass
-- [ ] tests/test_findings.py — 5 pattern testi
-- [ ] pytest yeşil
+- [x] normalize_query + fingerprint
+- [x] has_partition_filter
+- [x] 6 kural fonksiyonu
+- [x] run_rules + Finding dataclass
+- [x] tests/test_findings.py — 5 pattern testi
+- [x] pytest yeşil (5/5)
 
 ### FAZ 4 — Maliyet Sekmesi
 - [ ] KPI şeridi + delta
@@ -86,3 +86,16 @@ Claude Code'a yeni oturumda başlarken ilk bu dosyayı okut.
   pattern2 (analyst adhoc) 154, pattern3 (oversampled schedule) 900,
   pattern4 (cache-miss CURRENT_TIMESTAMP) 269, pattern5 (duplicate CTE) 272.
   Kalan 1473 job sağlıklı (partition filtreli/kolon seçimli).
+- FAZ 3'te iki hata düzeltildi:
+  1. has_partition_filter regex'i operatörden sonra gereksiz \b içeriyordu
+     ("agg_date = DATE_SUB(...)" gibi ifadeleri yanlışlıkla filtresiz
+     sayıyordu). \b kaldırıldı, sadece kelime-tabanlı operatörlere (between/in)
+     bırakıldı.
+  2. check_oversampled_schedule eşiği (günlük >3 tekrar) sağlıklı, günde
+     birkaç kez çalışan job'ları da yakalıyordu. Eşik 10/gün'e çıkarıldı;
+     pattern3 (~20/gün) ile sağlıklı job'lar (~5-6/gün) arasında net ayrım var.
+- Kural motoru kasıtlı olarak repeated_identical'da sağlıklı job'ları da
+  bulabiliyor (örn. "WHERE event_date = DATE_SUB(...N...)" gibi periyodik
+  sorgular normalize sonrası aynı hash'e düşüyor) — bu gerçek BigQuery
+  davranışını yansıtıyor (parametrik tarih literalleri cache'i bozar),
+  README'nin sınırlamalar bölümünde belirtilecek.
