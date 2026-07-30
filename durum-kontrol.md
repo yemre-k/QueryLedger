@@ -7,7 +7,7 @@ Claude Code'a yeni oturumda başlarken ilk bu dosyayı okut.
 
 - Başlangıç: 2026-07-30
 - Hedef bitiş: aynı gün
-- Aktif faz: FAZ 1 tamamlandı
+- Aktif faz: FAZ 2 tamamlandı
 
 ## Fazlar
 
@@ -29,11 +29,11 @@ Claude Code'a yeni oturumda başlarken ilk bu dosyayı okut.
 - [x] seed=42, tekrarlanabilir
 
 ### FAZ 2 — SQL İkizleri
-- [ ] src/db.py
-- [ ] sql/duckdb/ 4 dosya
-- [ ] sql/bigquery/ 4 dosya
-- [ ] Her BQ dosyasında fark açıklaması yorumu
-- [ ] 4 sorgu da DuckDB üzerinde çalışıyor
+- [x] src/db.py
+- [x] sql/duckdb/ 4 dosya
+- [x] sql/bigquery/ 4 dosya
+- [x] Her BQ dosyasında fark açıklaması yorumu
+- [x] 4 sorgu da DuckDB üzerinde çalışıyor
 
 ### FAZ 3 — Kural Motoru
 - [ ] normalize_query + fingerprint
